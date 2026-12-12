@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.example.p2pmsg'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.p2pmsg"
+        minSdk 33          // X25519 в JCA доступен с Android 13
+        targetSdk 34
+        versionCode 1
+        versionName "0.1-beta"
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
