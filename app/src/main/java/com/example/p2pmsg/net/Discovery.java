@@ -3,14 +3,15 @@ package com.example.p2pmsg.net;
 import android.content.Context;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import java.net.InetAddress;
 import java.security.SecureRandom;
 
-/** Регистрирует сервис и ищет других в локальной сети (mDNS). Имя сервиса случайное, без ника и номера. */
+/** Регистрирует сервис и ищет других в локальной сети (mDNS). Имя сервиса случайное, без ника. */
 public final class Discovery {
     public static final String TYPE = "_p2pmsg._tcp.";
 
     public interface Callback {
-        void onPeerFound(String host, int port);
+        void onPeerFound(InetAddress host, int port);
     }
 
     private final NsdManager nsd;
@@ -25,7 +26,7 @@ public final class Discovery {
 
     public void register(int port) {
         NsdServiceInfo info = new NsdServiceInfo();
-        info.setServiceName("p2p-" + Long.toHexString(new SecureRandom().nextLong()));
+        info.setServiceName("itp-" + Long.toHexString(new SecureRandom().nextLong()));
         info.setServiceType(TYPE);
         info.setPort(port);
         reg = new NsdManager.RegistrationListener() {
@@ -48,8 +49,8 @@ public final class Discovery {
                 nsd.resolveService(info, new NsdManager.ResolveListener() {
                     public void onResolveFailed(NsdServiceInfo i, int e) {}
                     public void onServiceResolved(NsdServiceInfo i) {
-                        if (i.getPort() != ownPort) {
-                            callback.onPeerFound(i.getHost().getHostAddress(), i.getPort());
+                        if (i.getPort() != ownPort && i.getHost() != null) {
+                            callback.onPeerFound(i.getHost(), i.getPort());
                         }
                     }
                 });
@@ -59,7 +60,7 @@ public final class Discovery {
     }
 
     public void stop() {
-        if (reg != null) nsd.unregisterService(reg);
-        if (disc != null) nsd.stopServiceDiscovery(disc);
+        try { if (reg != null) nsd.unregisterService(reg); } catch (RuntimeException ignored) {}
+        try { if (disc != null) nsd.stopServiceDiscovery(disc); } catch (RuntimeException ignored) {}
     }
 }

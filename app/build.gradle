@@ -8,8 +8,8 @@ android {
         applicationId "com.example.p2pmsg"
         minSdk 33          // X25519 в JCA доступен с Android 13
         targetSdk 34
-        versionCode 1
-        versionName "0.1-beta"
+        versionCode 2
+        versionName "0.2-beta"
     }
     buildTypes {
         release { minifyEnabled false }
